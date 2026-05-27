@@ -63,9 +63,16 @@ class Message
     #[ORM\OneToMany(targetEntity: self::class, mappedBy: 'parent')]
     private Collection $messages;
 
+    /**
+     * @var Collection<int, Like>
+     */
+    #[ORM\OneToMany(targetEntity: Like::class, mappedBy: 'Messages', orphanRemoval: true)]
+    private Collection $likes;
+
     public function __construct()
     {
         $this->messages = new ArrayCollection();
+        $this->likes = new ArrayCollection();
     }
 
     public function getId(): ?int
@@ -157,6 +164,36 @@ class Message
             // set the owning side to null (unless already changed)
             if ($message->getParent() === $this) {
                 $message->setParent(null);
+            }
+        }
+
+        return $this;
+    }
+
+    /**
+     * @return Collection<int, Like>
+     */
+    public function getLikes(): Collection
+    {
+        return $this->likes;
+    }
+
+    public function addLike(Like $like): static
+    {
+        if (!$this->likes->contains($like)) {
+            $this->likes->add($like);
+            $like->setMessages($this);
+        }
+
+        return $this;
+    }
+
+    public function removeLike(Like $like): static
+    {
+        if ($this->likes->removeElement($like)) {
+            // set the owning side to null (unless already changed)
+            if ($like->getMessages() === $this) {
+                $like->setMessages(null);
             }
         }
 
